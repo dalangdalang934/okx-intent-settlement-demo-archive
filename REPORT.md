@@ -17,6 +17,7 @@ All contracts below are deployed on BSC mainnet (chain ID 56) and have verified 
 | DemoApproveProxy | `0x30281Ba34F20e653CA339e3B64Dc6d656Ab8F4B0` | [link](https://bscscan.com/address/0x30281Ba34F20e653CA339e3B64Dc6d656Ab8F4B0) |
 | Settlement | `0x868f1A719DC3D19f1c5282E5a00128C1d954c448` | [link](https://bscscan.com/address/0x868f1A719DC3D19f1c5282E5a00128C1d954c448) |
 | DemoLiquidity | `0x481295C4890688d2De6B247B7f536bF866F0F30c` | [link](https://bscscan.com/address/0x481295C4890688d2De6B247B7f536bF866F0F30c) |
+| PancakeSwap V2 Pair (DIN/DOUT) | `0xc5D9360aFEfBFFf830567c9529204764b236d0E3` | [link](https://bscscan.com/address/0xc5D9360aFEfBFFf830567c9529204764b236d0E3) |
 
 Accounts:
 
@@ -32,13 +33,29 @@ The solver gas transfer was [`0x38e933cb9c3ba7557ac1013588fa3ce2f7c17c166d417df3
 | Normal order: `minReturn = 90`, solver fee = 1% | [`0x8972b021…9ccf`](https://bscscan.com/tx/0x8972b021dceb15150ed41f9f1809e48653dcd76c36f50faecbae4c3df5d89ccf) | 1 | 99 | 94.05 |
 | Zero-minimum order: `minReturn = 0`, solver fee = 100%, no swap | [`0x032bc21e…6ec3`](https://bscscan.com/tx/0x032bc21eb967fecb07b407ddbe6a10ae55100f51c0a79b1b665976fc605d6ec3) | 100 | 0 | 0 |
 | Normal LP order: `minReturn = 90`, solver fee = 1% | [`0x273602f7…055b`](https://bscscan.com/tx/0x273602f7ebf8ed5470f592cba80e39773d2b77c54c4d4ca63121d31b8add055b) | 1 | 99 | 94.05 |
+| Actual PancakeSwap V2 Pair order: `minReturn = 85`, solver fee = 1% | [`0x4f26d7ec…21d4`](https://bscscan.com/tx/0x4f26d7ecb857bd90d9a5ae23d5fc8eb0ac150a9afdfbd07798e6a509ac9121d4) | 1 | 99 | 89.876928607670972307 |
 
-Cumulative final balances after all three settlements:
+## Actual Uniswap V2 liquidity proof
+
+PancakeSwap V2 uses the Uniswap V2 pair architecture. The following contracts were used, rather than the custom `DemoLiquidity` contract:
+
+- Factory: `0xcA143Ce32Fe78f1f7019d7d551a6402fc5350c73`
+- Router: `0x10ED43C718714eb63d5aA57B78B54704E256024E`
+- Pair: `0xc5D9360aFEfBFFf830567c9529204764b236d0E3`
+
+The owner added `1000 DIN + 1000 DOUT` in [`0x1b5b29a2…7ed0`](https://bscscan.com/tx/0x1b5b29a2411258d8ba4fe3e9c6692d982a827464095c64848861a882b6107ed0), creating a real LP position of `999.999999999999999000` LP tokens. `token0()` is DIN and `token1()` is DOUT.
+
+For the actual LP settlement, Settlement transferred `99 DIN` to this Pair and then invoked the Pair's `swap(0, 89876928607670972307, Settlement, "")`. The Pair transferred `89.876928607670972307 DOUT` back to Settlement, and Settlement paid the victim. This output is above the signed `85 DOUT` minimum. After the swap, the Pair reserves were:
+
+- DIN: `1099`
+- DOUT: `910.123071392329027693`
+
+Cumulative final balances after all four settlements:
 
 - Victim DIN balance: `0`
-- Solver DIN balance: `102`
+- Solver DIN balance: `103`
 - DemoLiquidity DIN balance: `198`
-- Victim DOUT balance: `188.1`
+- Victim DOUT balance: `277.976928607670972307`
 - Settlement DIN and DOUT balances: `0`
 
 ## What the zero-minimum order demonstrates
@@ -57,7 +74,7 @@ minReturn       = 0 DOUT
 
 The entire signed input amount was transferred from the victim to the solver through the normal `_executeFundPulls` path. No interaction or fabricated token balance was needed. This works because the signed minimum output was explicitly zero; it does not bypass a positive `minReturn` check.
 
-The two normal orders show the contrasting behavior: a 1% solver fee was collected, LP received the remaining 99 DIN, and the victim received 94.05 DOUT, above the signed 90 DOUT minimum.
+The two normal orders using `DemoLiquidity` show the contrasting behavior: a 1% solver fee was collected, the LP received the remaining 99 DIN, and the victim received 94.05 DOUT, above the signed 90 DOUT minimum. The fourth order repeats this normal flow with a real Uniswap V2 Pair rather than the custom liquidity contract.
 
 ## Reproduction
 
@@ -67,6 +84,7 @@ The deployment script and all three EIP-712 order payloads are included:
 - `typed_data.json`
 - `typed_data_zero.json`
 - `typed_data_lp.json`
+- `typed_data_uniswap_lp.json`
 
 Build the official contract and demo script:
 
