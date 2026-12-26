@@ -1,0 +1,48 @@
+{
+  "types": {
+    "EIP712Domain": [
+      {"name": "name", "type": "string"},
+      {"name": "version", "type": "string"},
+      {"name": "chainId", "type": "uint256"},
+      {"name": "verifyingContract", "type": "address"}
+    ],
+    "Order": [
+      {"name": "fromTokenAddress", "type": "address"},
+      {"name": "toTokenAddress", "type": "address"},
+      {"name": "owner", "type": "address"},
+      {"name": "receiver", "type": "address"},
+      {"name": "fromTokenAmount", "type": "uint256"},
+      {"name": "toTokenAmount", "type": "uint256"},
+      {"name": "validTo", "type": "uint32"},
+      {"name": "appData", "type": "bytes32"},
+      {"name": "swapMode", "type": "bytes32"},
+      {"name": "partiallyFillable", "type": "bool"},
+      {"name": "commissionInfos", "type": "CommissionInfo[]"}
+    ],
+    "CommissionInfo": [
+      {"name": "feePercent", "type": "uint256"},
+      {"name": "referrerWalletAddress", "type": "address"},
+      {"name": "flag", "type": "uint256"}
+    ]
+  },
+  "primaryType": "Order",
+  "domain": {
+    "name": "OKX Intent Swap",
+    "version": "v1.0.0",
+    "chainId": 56,
+    "verifyingContract": "0x868f1A719DC3D19f1c5282E5a00128C1d954c448"
+  },
+  "message": {
+    "fromTokenAddress": "0x21BbA2d1b5c8Ad1126FA54D2A2d235E560CB5c96",
+    "toTokenAddress": "0xEDC65E1D99aaea8E87Ef28A97722b6fA51AEABba",
+    "owner": "0x25A2226514C47a828Ee358ed2d86e8A029c8FB5a",
+    "receiver": "0x25A2226514C47a828Ee358ed2d86e8A029c8FB5a",
+    "fromTokenAmount": "100000000000000000000",
+    "toTokenAmount": "0",
+    "validTo": 1798384276,
+    "appData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "swapMode": "0x39124995febcd74fadbdf9bbad44826dab79bc9478b4965fd0d2381c0d649b2c",
+    "partiallyFillable": false,
+    "commissionInfos": []
+  }
+}
